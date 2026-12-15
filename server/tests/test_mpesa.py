@@ -124,6 +124,27 @@ def test_status_check_reports_wrong_pin(client, parent_headers, live, owing):
     data = client.get(f"/api/payments/{payment.id}", headers=parent_headers).get_json()
     assert data["status"] == "failed"
     assert data["note"] == "The M-Pesa PIN was wrong. Please try again."
+    assert data["reason"] == "wrong_pin"
+
+
+@pytest.mark.parametrize("code,reason", [(1, "funds"), (1032, "cancelled"), (1037, "no_pin"), (2001, "wrong_pin"), (1025, "other")])
+def test_each_result_has_a_reason(client, parent_headers, owing, code, reason):
+    payment = Payment(student_id=1, amount=1000, phone="254700000003", checkout_id="ws_CO_R")
+    db.session.add(payment)
+    db.session.commit()
+    assert client.get(f"/api/payments/{payment.id}", headers=parent_headers).get_json()["reason"] is None
+    body = {"Body": {"stkCallback": {"CheckoutRequestID": "ws_CO_R", "ResultCode": code, "ResultDesc": ""}}}
+    client.post(f"/api/payments/callback?token={callback_token()}", json=body)
+    assert client.get(f"/api/payments/{payment.id}", headers=parent_headers).get_json()["reason"] == reason
+
+
+def test_no_reply_after_five_minutes_is_unconfirmed(client, parent_headers, live, owing):
+    payment = Payment(student_id=1, amount=2000, phone="254700000003", checkout_id="ws_CO_N", created_at=datetime.utcnow() - timedelta(minutes=6))
+    db.session.add(payment)
+    db.session.commit()
+    live["replies"]["query"] = FakeResponse(500, {"errorMessage": "The transaction is being processed"})
+    data = client.get(f"/api/payments/{payment.id}", headers=parent_headers).get_json()
+    assert data["status"] == "failed" and data["reason"] == "unconfirmed"
 
 
 def test_late_success_recovers_a_failed_payment(client, owing):
