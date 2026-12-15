@@ -50,6 +50,18 @@ export default function StudentInsights({ data }) {
         </div>
       )}
 
+      {data.watch?.length > 0 && (
+        <div className="card border-l-4 border-sky-400">
+          <h3 className="font-semibold text-sky-800">Keep an eye on</h3>
+          <p className="text-xs text-brand-500">Still at a good level, but the mark dropped since the last exam.</p>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {data.watch.map((item) => (
+              <li key={item.subject}><span className="font-semibold">{item.subject}</span>: {item.note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="bg-brand-50 text-left text-xs text-brand-500">
