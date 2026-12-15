@@ -9,7 +9,7 @@ from app.models import Student, TransportLog, TransportRoute
 from app.models.transport_log import TRIP_EVENTS
 from app.schemas import StudentSchema, TransportRouteSchema
 from app.services.sms import send_sms
-from app.utils.roles import current_user, roles_required, viewable_student
+from app.utils.roles import current_user, roles_required, viewable_student, with_details
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/api/trips")
 
@@ -77,8 +77,8 @@ def my_route():
     if not route:
         return jsonify(route=None, students=[], logs=[])
     order = stop_order(route)
-    students = sorted((student for student in route.students if student.status == "active"),
-                      key=lambda student: (order.get(student.transport_stop, 99), student.first_name))
+    learners = with_details(Student.query.filter_by(transport_route_id=route.id, status="active").order_by(Student.id)).all()
+    students = sorted(learners, key=lambda student: (order.get(student.transport_stop, 99), student.first_name))
     logs = today_logs([student.id for student in students])
     return jsonify(
         route=TransportRouteSchema().dump(route),
