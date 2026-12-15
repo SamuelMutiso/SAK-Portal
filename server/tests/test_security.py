@@ -109,6 +109,31 @@ def test_long_passwords_are_refused_cheaply(client):
     assert login(client, "parent@test.com", "x" * 5000).status_code == 400
 
 
+def limited_client():
+    from app import create_app
+    from app.config import TestConfig
+
+    class Limited(TestConfig):
+        RATELIMIT_ENABLED = True
+
+    limited = create_app(Limited)
+    with limited.app_context():
+        db.create_all()
+    return limited.test_client()
+
+
+def test_people_on_one_wifi_do_not_block_each_other(app):
+    client = limited_client()
+    statuses = [client.post("/api/auth/login", json={"email": f"person{number}@test.com", "password": "x"}).status_code for number in range(12)]
+    assert statuses == [401] * 12
+
+
+def test_one_address_cannot_try_many_accounts(app):
+    client = limited_client()
+    statuses = [client.post("/api/auth/login", json={"email": f"person{number}@test.com", "password": "x"}).status_code for number in range(42)]
+    assert statuses[39] == 401 and statuses[-1] == 429
+
+
 def test_fake_forwarded_for_cannot_dodge_limits(app):
     from app import create_app
     from app.config import TestConfig
