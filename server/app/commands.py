@@ -1,8 +1,11 @@
+import os
 from datetime import date, timedelta
 
 import click
 
-from app.models import Event
+from app.extensions import db
+from app.models import Event, User
+from app.utils.accounts import password_problem
 
 
 def register_commands(app):
@@ -17,6 +20,19 @@ def register_commands(app):
             click.echo(f"{event.title}: sent to {result['sent']} parents")
         if not events:
             click.echo("No events tomorrow")
+
+    @app.cli.command("change-all-passwords")
+    def change_all_passwords():
+        password = os.getenv("DEMO_PASSWORD", "")
+        problem = password_problem(password)
+        if problem:
+            raise click.ClickException(f"DEMO_PASSWORD: {problem}")
+        users = User.query.filter(User.removed_at.is_(None)).all()
+        for user in users:
+            user.set_password(password)
+            user.end_sessions()
+        db.session.commit()
+        click.echo(f"Changed the password on {len(users)} accounts and signed everyone out")
 
     @app.cli.command("add-demo-learning")
     def add_demo_learning():
