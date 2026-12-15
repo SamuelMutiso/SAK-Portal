@@ -19,9 +19,11 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=7)
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    CORS_MAX_AGE = 7200
     RATELIMIT_STORAGE_URI = os.getenv("REDIS_URL", "memory://")
     RATELIMIT_DEFAULT = "200 per minute"
     DEMO_MODE = os.getenv("DEMO_MODE") == "1"
+    BCRYPT_LOG_ROUNDS = int(os.getenv("BCRYPT_LOG_ROUNDS", "10" if DEMO_MODE else "12"))
     PROXY_HOPS = int(os.getenv("PROXY_HOPS", "1"))
     REQUIRE_2FA_ROLES = tuple(role.strip() for role in os.getenv("REQUIRE_2FA_ROLES", "").split(",") if role.strip())
     MPESA_ALLOWED_PHONES = tuple(phone.strip() for phone in os.getenv("MPESA_ALLOWED_PHONES", "").split(",") if phone.strip())
