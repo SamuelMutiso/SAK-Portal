@@ -262,9 +262,10 @@ def student_insights(student, term=None, exam=None):
 
     mean = average(scores.values())
     ranking = sorted((learner_mean(table, sid, step) for sid in classmates if table.get(sid, {}).get(step)), reverse=True)
-    needs = [item for item in subjects if is_low(item["value"], marked) or big_drop(item["change"], marked)]
+    needs = [item for item in subjects if is_low(item["value"], marked)]
+    watch = [item for item in subjects if item not in needs and big_drop(item["change"], marked)]
     improved = [item for item in subjects if big_rise(item["change"], marked)]
-    strengths = [item for item in subjects if not is_low(item["value"], marked)][:3]
+    strengths = [item for item in subjects if item not in needs and item not in watch][:3]
 
     def reason(item):
         parts = [f"{show(item['value'], marked)} ({item['grade']})"]
@@ -274,7 +275,7 @@ def student_insights(student, term=None, exam=None):
             parts.append(f"class average {show(item['class_mean'], marked)}")
         return ", ".join(parts)
 
-    for item in needs:
+    for item in needs + watch:
         item["note"] = reason(item)
 
     change = difference(mean, average(earlier.values()))
@@ -284,9 +285,11 @@ def student_insights(student, term=None, exam=None):
         headlines.append(f"Doing well in {', '.join(item['subject'] for item in strengths)}.")
     for item in needs[:4]:
         headlines.append(f"Needs improvement in {item['subject']}: {item['note']}.")
+    for item in watch[:3]:
+        headlines.append(f"Keep an eye on {item['subject']}: {item['note']}.")
     if improved:
         headlines.append(f"Improved in {', '.join(item['subject'] for item in improved)}.")
-    if not needs and len(subjects) > 1:
+    if not needs and not watch and len(subjects) > 1:
         weakest = subjects[-1]
         headlines.append(f"No subject below expectation. The one to keep an eye on is {weakest['subject']} ({show(weakest['value'], marked)}).")
 
@@ -309,6 +312,7 @@ def student_insights(student, term=None, exam=None):
         "subjects": subjects,
         "strengths": strengths,
         "needs_improvement": needs,
+        "watch": watch,
         "improved": improved,
         "headlines": headlines,
     }
