@@ -139,9 +139,9 @@ export default function Invoices() {
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-400" />
             <input className="input pl-10" placeholder="Learner, admission or invoice number" value={search} onChange={(event) => setSearch(event.target.value)} />
           </div>
-          <div className="flex gap-1 rounded-xl bg-brand-50 p-1">
+          <div className="flex gap-1 overflow-x-auto rounded-xl bg-brand-50 p-1">
             {[["", "All"], ["unpaid", "Unpaid"], ["partial", "Part paid"], ["paid", "Paid"], ["cancelled", "Cancelled"]].map(([value, label]) => (
-              <button key={value} onClick={() => setStatus(value)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${status === value ? "bg-brand-700 text-white" : "text-brand-600 hover:bg-white"}`}>{label}</button>
+              <button key={value} onClick={() => setStatus(value)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold ${status === value ? "bg-brand-700 text-white" : "text-brand-600 hover:bg-white"}`}>{label}</button>
             ))}
           </div>
         </div>
