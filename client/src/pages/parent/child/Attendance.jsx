@@ -61,7 +61,7 @@ export default function Attendance({ student }) {
         <div className="card">
           <h3 className="flex items-center gap-2 font-semibold text-brand-800"><Bus size={18} /> {route.name}</h3>
           <p className="text-sm text-brand-500">Driver {route.driver_name} · {route.driver_phone} · {route.vehicle}</p>
-          {student.transport_stop && <p className="mt-1 text-sm text-brand-700">{student.first_name}'s stop: <span className="font-semibold">{student.transport_stop}</span></p>}
+          {student.transport_stop && <p className="mt-1 text-sm text-brand-700">{student.first_name}&apos;s stop: <span className="font-semibold">{student.transport_stop}</span></p>}
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-brand-400">Today</p>
           <ol className="mb-4 mt-2 space-y-2 text-sm">
             {trips.length === 0 && <li className="text-brand-400">No bus updates yet today. You get an SMS at each step.</li>}
