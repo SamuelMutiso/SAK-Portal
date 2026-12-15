@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Classroom, Club, ClubActivity, Student
@@ -42,7 +43,7 @@ def learner_row(student):
 @clubs_bp.get("")
 @jwt_required()
 def list_clubs():
-    clubs = Club.query.order_by(Club.name).all()
+    clubs = Club.query.options(selectinload(Club.students), selectinload(Club.patron), selectinload(Club.leader)).order_by(Club.name).all()
     return jsonify(schema.dump(clubs, many=True))
 
 
