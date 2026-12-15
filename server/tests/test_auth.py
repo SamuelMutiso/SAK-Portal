@@ -1,3 +1,8 @@
+from datetime import datetime, timedelta
+
+from app.extensions import db
+from app.models import Consent
+
 def test_login_returns_tokens(client):
     response = client.post("/api/auth/login", json={"email": "admin@test.com", "password": "password123"})
     data = response.get_json()
@@ -36,12 +41,24 @@ def test_login_with_right_role(client):
     assert response.status_code == 200
 
 
-def test_demo_mode_asks_parent_for_consent_every_sign_in(app, client):
+def test_demo_mode_asks_parent_for_consent_again(app, client):
     app.config["DEMO_MODE"] = True
+    for consent in Consent.query.all():
+        consent.accepted_at = datetime.utcnow() - timedelta(hours=1)
+    db.session.commit()
     first = client.post("/api/auth/login", json={"email": "parent@test.com", "password": "password123"}).get_json()
     assert first["user"]["consent_required"] is True
     teacher = client.post("/api/auth/login", json={"email": "teacher@test.com", "password": "password123"}).get_json()
     assert teacher["user"]["consent_required"] is False
+
+
+def test_second_demo_parent_does_not_lock_out_the_first(app, client):
+    app.config["DEMO_MODE"] = True
+    details = {"email": "parent@test.com", "password": "password123"}
+    first = client.post("/api/auth/login", json=details).get_json()
+    second = client.post("/api/auth/login", json=details).get_json()
+    assert second["user"]["consent_required"] is False
+    assert client.get("/api/students", headers={"Authorization": f"Bearer {first['access_token']}"}).status_code == 200
 
 
 def test_consent_is_kept_without_demo_mode(app, client):
