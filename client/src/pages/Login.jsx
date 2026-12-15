@@ -8,7 +8,6 @@ import { cancelTwoFactor, clearAuthError, login, verifyTwoFactor } from "../stor
 import PasswordInput from "../components/PasswordInput";
 
 const SHOW_DEMO = import.meta.env.VITE_SHOW_DEMO_LOGINS === "true";
-const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || "";
 
 const DEMO = [
   { label: "Parent", email: "parent@successacademy.ac.ke", icon: Users },
@@ -277,10 +276,10 @@ export default function Login() {
               {SHOW_DEMO && !twoFactor && (
                 <div className="mt-6 border-t border-brand-100 pt-5">
                   <p className="text-sm font-semibold text-brand-800">Try a demo account</p>
-                  <p className="text-xs text-brand-400">Tap one to fill in its email and password.</p>
+                  <p className="text-xs text-brand-400">Tap one to fill in its email, then type the password.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {DEMO.map(({ label, email, icon: Icon }) => (
-                      <button key={email} type="button" className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${form.email === email ? "bg-brand-800 text-white ring-brand-800" : "bg-brand-50 text-brand-700 ring-brand-100 hover:bg-white hover:ring-brand-300"}`} onClick={() => setForm({ email, password: DEMO_PASSWORD })}>
+                      <button key={email} type="button" className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${form.email === email ? "bg-brand-800 text-white ring-brand-800" : "bg-brand-50 text-brand-700 ring-brand-100 hover:bg-white hover:ring-brand-300"}`} onClick={() => setForm({ email, password: "" })}>
                         <Icon size={13} /> {label}
                       </button>
                     ))}
