@@ -355,8 +355,9 @@ def seed_fees(students, classrooms, routes, bursar, siblings):
                 moment = datetime.combine(when, datetime.min.time()).replace(hour=random.randint(7, 19), minute=random.randint(0, 59))
                 plans.append((moment, student, part))
     owing = [student for student in students if targets[student.id] >= 5000 and student.parent and student.parent.email != f"parent@{DOMAIN}"]
-    for student in random.sample(owing, min(8, len(owing))):
-        moment = datetime.combine(today, datetime.min.time()).replace(hour=random.randint(7, 11), minute=random.randint(0, 59))
+    recent_days = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 6]
+    for days_ago, student in zip(recent_days, random.sample(owing, min(len(recent_days), len(owing)))):
+        moment = datetime.combine(today - timedelta(days=days_ago), datetime.min.time()).replace(hour=random.randint(7, 11), minute=random.randint(0, 59))
         plans.append((moment, student, random.choice([1000, 1500, 2000, 3000, 5000])))
 
     plans.sort(key=lambda plan: plan[0])
