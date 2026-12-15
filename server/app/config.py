@@ -24,6 +24,7 @@ class Config:
     RATELIMIT_DEFAULT = "200 per minute"
     DEMO_MODE = os.getenv("DEMO_MODE") == "1"
     BCRYPT_LOG_ROUNDS = int(os.getenv("BCRYPT_LOG_ROUNDS", "10" if DEMO_MODE else "12"))
+    SHOW_RESET_CODES = DEMO_MODE and not os.getenv("RENDER")
     PROXY_HOPS = int(os.getenv("PROXY_HOPS", "1"))
     REQUIRE_2FA_ROLES = tuple(role.strip() for role in os.getenv("REQUIRE_2FA_ROLES", "").split(",") if role.strip())
     MPESA_ALLOWED_PHONES = tuple(phone.strip() for phone in os.getenv("MPESA_ALLOWED_PHONES", "").split(",") if phone.strip())
@@ -60,11 +61,13 @@ class Config:
 
 class TestConfig(Config):
     TESTING = True
+    BCRYPT_LOG_ROUNDS = 4
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     SQLALCHEMY_ENGINE_OPTIONS = {}
     JWT_SECRET_KEY = "test-jwt-secret-key-that-is-long-enough"
     RATELIMIT_ENABLED = False
     DEMO_MODE = False
+    SHOW_RESET_CODES = False
     RATELIMIT_STORAGE_URI = "memory://"
     AI_API_KEY = os.getenv("AI_API_KEY", "")
     AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api.groq.com/openai/v1")
