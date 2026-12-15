@@ -1,4 +1,5 @@
 import io
+import time
 
 from app.extensions import db
 from app.models import Student, User
@@ -23,6 +24,7 @@ def test_ten_wrong_passwords_lock_the_account(client):
 def test_password_change_signs_out_other_sessions(client):
     stolen = bearer(login(client, "parent@test.com").get_json())
     mine = bearer(login(client, "parent@test.com").get_json())
+    time.sleep(1.1)
     client.post("/api/auth/change-password", json={"current_password": "password123", "new_password": "Brand2026new"}, headers=mine)
     assert client.get("/api/auth/me", headers=stolen).status_code == 401
 

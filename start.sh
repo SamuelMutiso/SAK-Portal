@@ -58,6 +58,13 @@ if ! (cd client && npm ls --depth=0 >/dev/null 2>&1); then
   (cd client && npm ci --no-fund --no-audit)
 fi
 
+if [ "$1" = "fresh" ] && ! grep -q "^DEMO_PASSWORD=." server/.env 2>/dev/null; then
+  NEW_PASSWORD="$("$PY" -c "import secrets; letters = 'abcdefghjkmnpqrstuvwxyz'; print('-'.join(''.join(secrets.choice(letters) for _ in range(4)) for _ in range(3)) + str(secrets.randbelow(90) + 10))")"
+  [ ! -s server/.env ] || [ -z "$(tail -c 1 server/.env)" ] || echo >> server/.env
+  echo "DEMO_PASSWORD=$NEW_PASSWORD" >> server/.env
+  echo "Made a new practice password and saved it in server/.env"
+fi
+
 cd server
 export FLASK_APP=wsgi.py
 "$PY" -m flask db upgrade

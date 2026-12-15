@@ -1,8 +1,10 @@
+import os
 import random
 import string
 from datetime import date, datetime, timedelta
 
 from app import create_app
+from app.config import Config
 from app.services.learning_demo import DEMO_STOPS, add_demo_expenses, add_demo_materials, add_demo_quizzes, add_demo_stops
 from app.curriculum import COMPETENCIES, CURRENT_TERM, VALUES, learning_areas_for, uses_marks
 from app.extensions import db
@@ -42,8 +44,9 @@ from app.models import (
 from app.models.assessment import level_for
 from app.policies import POLICY_VERSION
 from app.routes.notices import recipients_for
+from app.utils.accounts import password_problem
 
-PASSWORD = "Success@2026"
+PASSWORD = os.getenv("DEMO_PASSWORD", "")
 DOMAIN = "successacademy.ac.ke"
 
 CLASSES = [
@@ -696,7 +699,7 @@ def seed():
     db.session.commit()
 
     print(f"Seeded {len(students)} students, {len(teachers)} teachers, {len(clubs)} clubs, {len(books)} books")
-    print(f"Logins (password {PASSWORD}):")
+    print("Logins (the password is DEMO_PASSWORD in server/.env, or the one live.sh showed you):")
     print(f"  admin@{DOMAIN}")
     print(f"  {teachers[6].email}  (Grade 4 teacher)")
     print(f"  {teachers[2].email}  (PP2 teacher)")
@@ -787,5 +790,9 @@ def simulate_activity(ethan_id, amani_id):
 
 
 if __name__ == "__main__":
+    if password_problem(PASSWORD):
+        raise SystemExit("Set DEMO_PASSWORD in server/.env first: at least 8 characters, with letters and numbers.")
+    if not Config.SQLALCHEMY_DATABASE_URI.startswith("sqlite") and os.getenv("REPLACE_ONLINE_DATA") != "yes":
+        raise SystemExit("Stopped: this is not the local practice database. Use ./live.sh for the online one.")
     with create_app().app_context():
         seed()
