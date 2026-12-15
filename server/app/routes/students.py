@@ -13,7 +13,7 @@ from app.services.documents import documents_for
 from app.services.school_year import leave_school, next_admission_number, readmit, record, this_year
 from app.services.sms import send_sms
 from app.utils.accounts import phone_key
-from app.utils.roles import can_view_student, current_user, roles_required, search_students, students_for
+from app.utils.roles import can_view_student, current_user, roles_required, search_students, students_for, with_details
 
 students_bp = Blueprint("students", __name__, url_prefix="/api/students")
 schema = StudentSchema()
@@ -57,7 +57,7 @@ def list_students():
     if classroom_id:
         query = query.filter(Student.classroom_id == classroom_id)
     query = search_students(query, request.args.get("search", ""))
-    students = query.order_by(Student.first_name).all()
+    students = with_details(query).order_by(Student.first_name).all()
     return jsonify(schema.dump(students, many=True))
 
 
