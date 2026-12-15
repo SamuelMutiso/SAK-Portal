@@ -1,5 +1,7 @@
 from flask import Blueprint, jsonify, request
 
+from sqlalchemy.orm import selectinload
+
 from app.extensions import db
 from app.models import Classroom
 from app.schemas import ClassroomSchema
@@ -13,7 +15,7 @@ schema = ClassroomSchema()
 @roles_required("admin", "teacher", "exams", "bursar")
 def list_classes():
     user = current_user()
-    query = Classroom.query.order_by(Classroom.id)
+    query = Classroom.query.options(selectinload(Classroom.students), selectinload(Classroom.teacher)).order_by(Classroom.id)
     if user.role == "teacher":
         query = query.filter_by(teacher_id=user.id)
     return jsonify(schema.dump(query.all(), many=True))
