@@ -69,7 +69,7 @@ export default function Quizzes() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Quizzes</h1>
-          <p className="mt-1 text-brand-500">Short practice quizzes, marked automatically. Parents open them on their child's Quizzes tab.</p>
+          <p className="mt-1 text-brand-500">Short practice quizzes, marked automatically. Parents open them on their child&apos;s Quizzes tab.</p>
         </div>
         {canCreate && <Link to={`${base}/new`} className="btn-primary"><Plus size={18} /> New quiz</Link>}
       </div>

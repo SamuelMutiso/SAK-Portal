@@ -66,7 +66,7 @@ export default function Placement() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Placement tests</h1>
-          <p className="mt-1 text-brand-500">Short entry tests for new applicants, marked automatically. Results are kept here under the applicant's name.</p>
+          <p className="mt-1 text-brand-500">Short entry tests for new applicants, marked automatically. Results are kept here under the applicant&apos;s name.</p>
         </div>
         {office && <Link to="/admin/quizzes/new?purpose=placement" className="btn-primary"><Plus size={18} /> New test</Link>}
       </div>
@@ -98,11 +98,11 @@ export default function Placement() {
               <button type="button" onClick={() => setAsking(null)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-brand-50" aria-label="Cancel"><X size={20} /></button>
             </div>
             <div>
-              <label className="label" htmlFor="applicant-name">Applicant's full name</label>
+              <label className="label" htmlFor="applicant-name">Applicant&apos;s full name</label>
               <input id="applicant-name" className="input" value={applicant.name} onChange={(event) => setApplicant({ ...applicant, name: event.target.value })} required minLength={3} maxLength={120} autoFocus />
             </div>
             <div>
-              <label className="label" htmlFor="applicant-phone">Parent's phone (optional)</label>
+              <label className="label" htmlFor="applicant-phone">Parent&apos;s phone (optional)</label>
               <input id="applicant-phone" type="tel" inputMode="tel" className="input" value={applicant.phone} onChange={(event) => setApplicant({ ...applicant, phone: event.target.value })} placeholder="07XX XXX XXX" />
             </div>
             {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

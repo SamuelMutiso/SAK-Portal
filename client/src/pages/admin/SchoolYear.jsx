@@ -23,8 +23,8 @@ function TermRow({ term, readOnly, onSaved, onCurrent }) {
   }
 
   return (
-    <div className={`grid items-end gap-3 rounded-2xl p-4 sm:grid-cols-[8rem_1fr_1fr_1fr_auto] ${term.is_current ? "bg-gold-100 ring-1 ring-gold-400" : "bg-brand-50"}`}>
-      <div>
+    <div className={`grid items-end gap-3 rounded-2xl p-4 sm:grid-cols-3 xl:grid-cols-[8rem_1fr_1fr_1fr_auto] ${term.is_current ? "bg-gold-100 ring-1 ring-gold-400" : "bg-brand-50"}`}>
+      <div className="sm:col-span-3 xl:col-span-1">
         <p className="font-semibold text-brand-800">Term {term.number}</p>
         {term.is_current && <p className="flex items-center gap-1 text-xs font-semibold text-gold-600"><CalendarCheck size={13} /> Current term</p>}
       </div>

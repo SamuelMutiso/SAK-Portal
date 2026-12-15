@@ -12,7 +12,7 @@ export default function TrendChart({ points, scale, height = 260 }) {
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+        <LineChart data={points} margin={{ top: 10, right: 16, left: 16, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#E1EAF5" />
           <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#3D63A0" }} interval={0} angle={-30} textAnchor="end" height={50} />
           <YAxis

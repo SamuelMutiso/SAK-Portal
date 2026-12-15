@@ -40,7 +40,7 @@ export default function People() {
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row">
-        <div className="flex gap-1 rounded-xl bg-brand-50 p-1">
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-brand-50 p-1">
           {[["teacher", "Teachers"], ["parent", "Parents"], ["driver", "Drivers"], ["admin", "Office"]].map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === key ? "bg-white text-brand-800 shadow-sm" : "text-brand-500"}`}>{label}</button>
           ))}

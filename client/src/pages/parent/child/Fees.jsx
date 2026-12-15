@@ -15,6 +15,7 @@ import { METHOD_STYLES, balanceLabel } from "../../../fees";
 export default function Fees({ student, onBalanceChange }) {
   const user = useSelector((state) => state.auth.user);
   const [data, setData] = useState(null);
+  const [justPaid, setJustPaid] = useState(false);
 
   const reload = useCallback(async () => {
     const { data: result } = await api.get(`/fees/students/${student.id}/statement`);
@@ -27,6 +28,7 @@ export default function Fees({ student, onBalanceChange }) {
   }, [reload]);
 
   async function paid() {
+    setJustPaid(true);
     const fresh = await reload();
     onBalanceChange(fresh.balance);
   }
@@ -44,7 +46,7 @@ export default function Fees({ student, onBalanceChange }) {
           </div>
         </div>
 
-        {data.balance > 0 && <MpesaPrompt student={student} balance={data.balance} defaultPhone={user.phone} onPaid={paid} />}
+        {(data.balance > 0 || justPaid) && <MpesaPrompt student={student} balance={data.balance} defaultPhone={user.phone} onPaid={paid} />}
         <PaybillSteps paybill={data.paybill} account={student.admission_number} />
         <SlipUpload student={student} />
       </div>

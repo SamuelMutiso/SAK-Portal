@@ -94,6 +94,30 @@
   background-size: 18px 18px;
 }
 
+.ticker-track {
+  animation: ticker 45s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+  }
+
+  .ticker-track {
+    animation: none;
+  }
+}
+
 @media print {
   body.printing-doc * {
     visibility: hidden;

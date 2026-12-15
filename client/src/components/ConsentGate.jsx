@@ -52,7 +52,7 @@ export default function ConsentGate() {
     <div className="mx-auto max-w-2xl">
       <form onSubmit={handleSubmit} className="card space-y-5 p-6 md:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-100 text-gold-600"><ShieldCheck size={24} /></span>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600"><ShieldCheck size={24} /></span>
           <div>
             <h1 className="font-headline text-3xl font-extrabold uppercase leading-none text-brand-800">Before you continue</h1>
             <p className="text-sm text-brand-500">Welcome, {user.full_name}. Please read and accept how the portal uses information.</p>

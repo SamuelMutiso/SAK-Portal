@@ -104,12 +104,12 @@ export default function FeesHome() {
                   const rate = row.expected ? Math.round((row.collected / row.expected) * 100) : 0;
                   return (
                     <li key={row.name}>
-                      <Link to={`${base}/balances?class=${encodeURIComponent(row.name)}`} className="-mx-2 grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-1 text-sm hover:bg-brand-50">
+                      <Link to={`${base}/balances?class=${encodeURIComponent(row.name)}`} className="-mx-2 grid grid-cols-[4.5rem_1fr_auto] sm:grid-cols-[6.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-1 text-sm hover:bg-brand-50">
                       <span className="font-semibold text-brand-700">{row.name}</span>
                       <div className="h-3 overflow-hidden rounded-full bg-brand-50">
                         <div className={`h-full rounded-full ${rate >= 80 ? "bg-emerald-500" : rate >= 50 ? "bg-gold-500" : "bg-red-400"}`} style={{ width: `${rate}%` }} />
                       </div>
-                      <span className="w-40 text-right font-mono text-xs text-brand-500"><span className="font-semibold text-brand-800">{rate}%</span> · {formatKes(row.outstanding)} owed</span>
+                      <span className="text-right font-mono text-xs sm:w-40 text-brand-500"><span className="font-semibold text-brand-800">{rate}%</span> · {formatKes(row.outstanding)} owed</span>
                       </Link>
                     </li>
                   );
