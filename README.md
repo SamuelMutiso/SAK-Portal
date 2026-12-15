@@ -16,7 +16,13 @@ The portal opens at http://localhost:5173. Press Ctrl+C to stop.
 ./start.sh fresh
 ```
 
-This wipes the local practice database and fills it with new demo records dated from today. The demo logins are printed in the terminal.
+This wipes the local practice database and fills it with new demo records dated from today. The demo logins are printed in the terminal. The practice password is made for you and kept in `server/.env`, which never goes to GitHub.
+
+## Change the online passwords or demo data
+
+```
+./live.sh
+```
 
 ## Check it
 
