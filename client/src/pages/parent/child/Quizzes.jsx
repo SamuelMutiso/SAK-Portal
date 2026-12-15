@@ -58,13 +58,13 @@ export default function Quizzes({ student }) {
   return (
     <div className="space-y-4">
       {session && <QuizTaker session={session} takerName={student.first_name} onDone={finished} onClose={() => { if (window.confirm("Leave this quiz? Answers so far will not be saved.")) setSession(null); }} />}
-      <p className="text-sm text-brand-500">Short practice quizzes from {student.first_name}'s teachers. They are marked straight away and do not count on the report card.</p>
+      <p className="text-sm text-brand-500">Short practice quizzes from {student.first_name}&apos;s teachers. They are marked straight away and do not count on the report card.</p>
       {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {items.length === 0 ? (
         <div className="card flex flex-col items-center gap-2 py-10 text-center text-brand-500">
           <ListChecks size={32} className="text-brand-300" />
           <p className="font-semibold text-brand-700">No quizzes yet</p>
-          <p className="text-sm">When {student.first_name}'s teacher sets a quiz, it will appear here.</p>
+          <p className="text-sm">When {student.first_name}&apos;s teacher sets a quiz, it will appear here.</p>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
