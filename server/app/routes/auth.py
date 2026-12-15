@@ -6,7 +6,7 @@ from flask_jwt_extended import create_access_token, create_refresh_token, get_jw
 
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
-from app.extensions import bcrypt, db, limiter
+from app.extensions import account_at_address, bcrypt, db, limiter, visitor_address
 from app.models import AuditLog, Consent, PasswordReset, User
 from app.schemas import LoginSchema, UserSchema
 from app.services.audit import write_log
@@ -18,6 +18,7 @@ from app.utils.totp import matching_step, new_secret, setup_link
 
 LOCKOUT_FAILURES = 10
 LOCKOUT_MINUTES = 15
+DEMO_CONSENT_MINUTES = 30
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -70,7 +71,8 @@ def tokens_for(user):
 
 
 @auth_bp.post("/login")
-@limiter.limit("5 per minute")
+@limiter.limit("40 per minute", key_func=visitor_address)
+@limiter.limit("5 per minute", key_func=account_at_address)
 def login():
     data = LoginSchema().load(request.get_json() or {})
     email = data["email"].strip().lower()
@@ -169,6 +171,9 @@ def disable_two_factor():
 
 
 def reset_consent(user):
+    recent = datetime.utcnow() - timedelta(minutes=DEMO_CONSENT_MINUTES)
+    if Consent.query.filter(Consent.user_id == user.id, Consent.accepted_at > recent).first():
+        return
     Consent.query.filter_by(user_id=user.id).delete()
     user.photo_consent = None
     db.session.commit()

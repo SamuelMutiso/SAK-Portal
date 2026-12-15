@@ -23,6 +23,9 @@ RESULT_MESSAGES = {
     9999: "M-Pesa could not send the prompt. Please try again.",
 }
 
+REASONS = {1: "funds", 1032: "cancelled", 1037: "no_pin", 2001: "wrong_pin"}
+UNCONFIRMED = "No answer from M-Pesa. If money left your account, the school will confirm it."
+
 _token = {"value": None, "expires": 0}
 
 
@@ -67,6 +70,12 @@ def result_message(code, description=""):
     except (TypeError, ValueError):
         return description or "M-Pesa did not complete the payment."
     return RESULT_MESSAGES.get(code, description or "M-Pesa did not complete the payment.")
+
+
+def reason_for(note):
+    if note == UNCONFIRMED:
+        return "unconfirmed"
+    return next((REASONS[code] for code in REASONS if RESULT_MESSAGES[code] == note), "other")
 
 
 def daraja_error(response):

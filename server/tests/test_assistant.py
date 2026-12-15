@@ -117,9 +117,27 @@ def test_provider_failure_is_a_friendly_error(client, provider):
 
 def test_endless_tool_calls_stop(client, provider):
     sent, replies = provider
-    replies += [Reply(tool_call("school_overview", {})) for _ in range(6)]
+    replies += [Reply(tool_call("school_overview", {})) for _ in range(8)]
     response = client.post("/api/assistant/ask", json={"question": "Loop"}, headers=login(client, "admin@test.com"))
-    assert response.status_code == 503 and len(sent) == assistant.MAX_ROUNDS
+    assert response.status_code == 503 and len(sent) == assistant.MAX_ROUNDS + 1
+
+
+def test_answers_from_gathered_records_when_lookups_run_out(client, provider):
+    sent, replies = provider
+    replies += [Reply(tool_call("school_overview", {})) for _ in range(assistant.MAX_ROUNDS)]
+    replies.append(Reply({"content": "The school has 2 learners."}))
+    response = client.post("/api/assistant/ask", json={"question": "Summary"}, headers=login(client, "admin@test.com"))
+    assert response.status_code == 200
+    assert response.get_json() == {"answer": "The school has 2 learners.", "reports": ["school_overview"]}
+    assert sent[-1]["tool_choice"] == "none" and sent[0]["tool_choice"] == "auto"
+    assert sent[-1]["messages"][-1]["content"] == assistant.WRAP_UP
+
+
+def test_empty_answer_after_a_lookup_is_asked_again(client, provider):
+    sent, replies = provider
+    replies += [Reply(tool_call("school_overview", {})), Reply({"content": ""}), Reply({"content": "Two learners."})]
+    response = client.post("/api/assistant/ask", json={"question": "Summary"}, headers=login(client, "admin@test.com"))
+    assert response.status_code == 200 and response.get_json()["answer"] == "Two learners."
 
 
 def test_question_is_checked(client, provider):

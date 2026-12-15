@@ -10,7 +10,7 @@ from app.models import Payment
 from app.schemas import PaymentSchema, PayRequestSchema
 from app.routes.fees import receipt_message
 from app.services import ledger
-from app.services.mpesa import MpesaError, callback_token, format_msisdn, is_live, query_stk, request_stk_push, result_message
+from app.services.mpesa import UNCONFIRMED, MpesaError, callback_token, format_msisdn, is_live, query_stk, reason_for, request_stk_push, result_message
 from app.services.sms import send_sms
 from app.utils.roles import current_user, roles_required, viewable_student
 
@@ -34,6 +34,7 @@ def fail_payment(payment, message):
 def payment_dump(payment):
     row = schema.dump(payment)
     row["student_name"] = payment.student.full_name
+    row["reason"] = reason_for(payment.note) if payment.status == "failed" else None
     return row
 
 
@@ -95,7 +96,7 @@ def check_with_mpesa(payment):
         return
     if not result["done"]:
         if age > timedelta(minutes=5):
-            fail_payment(payment, "No answer from M-Pesa. If money left your account, the school will confirm it.")
+            fail_payment(payment, UNCONFIRMED)
         return
     if result["paid"]:
         payment.note = "Confirmed with M-Pesa. Receipt code to follow."

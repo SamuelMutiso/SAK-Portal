@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func, or_
+from sqlalchemy.orm import selectinload
 
 from app.curriculum import current_term
 from app.extensions import db, limiter
@@ -19,6 +20,10 @@ from app.utils.roles import current_user, roles_required, search_students, viewa
 
 fees_bp = Blueprint("fees", __name__, url_prefix="/api/fees")
 FEE_ROLES = ("admin", "bursar")
+
+
+INVOICE_DETAILS = (selectinload(Invoice.student).selectinload(Student.classroom), selectinload(Invoice.lines))
+PAYMENT_DETAILS = (selectinload(Payment.student).selectinload(Student.classroom), selectinload(Payment.recorded_by))
 
 
 def fee_message(student):
@@ -243,7 +248,7 @@ def list_invoices():
     search = request.args.get("search", "").strip()
     if search:
         query = search_students(query, search) if not search.upper().startswith("INV") else query.filter(Invoice.number.ilike(f"%{search}%"))
-    invoices = query.order_by(Invoice.issued_on.desc(), Invoice.id.desc()).limit(300).all()
+    invoices = query.options(*INVOICE_DETAILS).order_by(Invoice.issued_on.desc(), Invoice.id.desc()).limit(300).all()
     return jsonify(InvoiceSchema(many=True).dump(invoices))
 
 
@@ -322,7 +327,7 @@ def list_payments():
         pattern = f"%{search}%"
         query = query.filter(or_(Payment.reference.ilike(pattern), Payment.receipt_number.ilike(pattern), Student.first_name.ilike(pattern),
                                  Student.last_name.ilike(pattern), Student.admission_number.ilike(pattern)))
-    payments = query.order_by(day.desc(), Payment.id.desc()).limit(300).all()
+    payments = query.options(*PAYMENT_DETAILS).order_by(day.desc(), Payment.id.desc()).limit(300).all()
     return jsonify(payments=LedgerPaymentSchema(many=True).dump(payments), total=sum(payment.amount for payment in payments if payment.status == "completed"))
 
 
@@ -379,7 +384,7 @@ def student_statement(student_id):
 @roles_required(*FEE_ROLES)
 def summary():
     term = selected_term()
-    invoices = Invoice.query.filter(Invoice.term == term, Invoice.status != "cancelled").all()
+    invoices = Invoice.query.options(*INVOICE_DETAILS).filter(Invoice.term == term, Invoice.status != "cancelled").all()
     expected = sum(invoice.total for invoice in invoices)
     collected = sum(invoice.paid_amount for invoice in invoices)
     by_class = defaultdict(lambda: {"expected": 0, "collected": 0, "learners": 0, "cleared": 0})
@@ -395,7 +400,7 @@ def summary():
     classes.sort(key=lambda row: order.get(row["name"], 99))
 
     today = date.today()
-    recent = Payment.query.filter(Payment.status == "completed").order_by(Payment.paid_on.desc(), Payment.id.desc()).limit(8).all()
+    recent = Payment.query.options(*PAYMENT_DETAILS).filter(Payment.status == "completed").order_by(Payment.paid_on.desc(), Payment.id.desc()).limit(8).all()
     week = Payment.query.filter(Payment.status == "completed", Payment.paid_on >= today - timedelta(days=6)).all()
     by_method = defaultdict(int)
     for payment in week:

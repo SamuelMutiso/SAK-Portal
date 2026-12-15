@@ -3,6 +3,8 @@ from functools import wraps
 from flask import abort, jsonify, request
 from flask_jwt_extended import get_jwt, get_jwt_identity, verify_jwt_in_request
 
+from sqlalchemy.orm import selectinload
+
 from app.extensions import db
 from app.models import User
 
@@ -61,6 +63,12 @@ def viewable_student(student_id):
     if not can_view_student(current_user(), student):
         abort(403)
     return student
+
+
+def with_details(query):
+    from app.models import Student
+
+    return query.options(selectinload(Student.classroom), selectinload(Student.parent), selectinload(Student.transport_route), selectinload(Student.clubs))
 
 
 def search_students(query, text):

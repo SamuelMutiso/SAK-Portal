@@ -1,4 +1,7 @@
+from functools import lru_cache
+
 from flask import Blueprint, jsonify
+from sqlalchemy.orm import selectinload
 
 from app.curriculum import LEVEL_POINTS, TERMS, current_term, term_label, term_year, terms_of_year, uses_marks
 from app.models import Assessment, Attendance, Classroom, Club, Notice, Student
@@ -14,7 +17,7 @@ def value(record):
     return record.score if record.score is not None else LEVEL_POINTS.get(record.level)
 
 
-def student_summary(student, records):
+def student_summary(student, records, label):
     by_step = {}
     for record in records:
         result = value(record)
@@ -32,23 +35,24 @@ def student_summary(student, records):
         "latest": round(latest, 1),
         "first": round(first, 1),
         "change": round(latest - first, 1),
-        "latest_label": term_label(*steps[-1]),
-        "first_label": term_label(*steps[0]),
+        "latest_label": label(*steps[-1]),
+        "first_label": label(*steps[0]),
     }
 
 
 @analytics_bp.get("/performance")
 @roles_required("admin", "exams")
 def performance():
+    label = lru_cache(None)(term_label)
     records_by_student = {}
     for record in Assessment.query.filter(Assessment.term.in_(terms_of_year(term_year(current_term())))).all():
         records_by_student.setdefault(record.student_id, []).append(record)
 
     classes = []
     everyone = []
-    for classroom in Classroom.query.order_by(Classroom.id).all():
+    for classroom in Classroom.query.options(selectinload(Classroom.students), selectinload(Classroom.teacher)).order_by(Classroom.id).all():
         marked = uses_marks(classroom.level)
-        summaries = [summary for summary in (student_summary(student, records_by_student.get(student.id, [])) for student in classroom.students) if summary]
+        summaries = [summary for summary in (student_summary(student, records_by_student.get(student.id, []), label) for student in classroom.students) if summary]
         if not summaries:
             continue
         ranked = sorted(summaries, key=lambda item: item["latest"], reverse=True)
@@ -89,7 +93,7 @@ def summary():
         learners=Student.query.filter_by(status="active").count(),
         boarders=Student.query.filter_by(status="active", is_boarder=True).count(),
         clubs=Club.query.count(),
-        club_members=sum(len(club.students) for club in Club.query.all()),
+        club_members=sum(len(club.students) for club in Club.query.options(selectinload(Club.students)).all()),
         notices=Notice.query.count(),
         attendance_rate=round(present / len(attendance) * 100) if attendance else 0,
         fees_outstanding=sum(student.fee_balance or 0 for student in Student.query.all()),

@@ -1,9 +1,11 @@
 import re
 from datetime import date, datetime, timezone
 
+from sqlalchemy.orm import selectinload
+
 from app.curriculum import term_year
 from app.extensions import db
-from app.models import FeeRate, Invoice, InvoiceLine, Payment
+from app.models import Classroom, FeeRate, Invoice, InvoiceLine, Payment, Student
 from app.services.school_year import ladder
 
 CATEGORY_LABELS = {
@@ -87,7 +89,7 @@ def create_invoice(student, term, user=None, due_date=None, issued_on=None, note
 
 def generation_preview(term, classroom_ids=None):
     rows = []
-    for classroom in ladder():
+    for classroom in ladder(selectinload(Classroom.students).selectinload(Student.invoices)):
         if classroom_ids and classroom.id not in classroom_ids:
             continue
         learners = [student for student in classroom.students if student.status == "active"]

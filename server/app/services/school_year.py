@@ -21,8 +21,8 @@ def next_admission_number(year=None):
     return f"{prefix}{(max(numbers) if numbers else 0) + 1:04d}"
 
 
-def ladder():
-    return Classroom.query.order_by(Classroom.sort_order, Classroom.id).all()
+def ladder(*options):
+    return Classroom.query.options(*options).order_by(Classroom.sort_order, Classroom.id).all()
 
 
 def next_class(classroom):

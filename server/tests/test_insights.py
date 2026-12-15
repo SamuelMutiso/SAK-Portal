@@ -59,6 +59,16 @@ def test_parent_sees_needs_improvement(client, teacher_headers, parent_headers):
     assert any("Needs improvement in Mathematics" in line for line in data["headlines"])
 
 
+def test_a_drop_from_a_high_mark_is_watched_not_failing(client, teacher_headers, parent_headers):
+    sheet(client, teacher_headers, "Mathematics", "Opener", 90)
+    sheet(client, teacher_headers, "Mathematics", "Mid-Term", 76)
+    data = client.get("/api/insights/student/1", headers=parent_headers).get_json()
+    assert data["needs_improvement"] == [] and data["strengths"] == []
+    assert data["watch"][0]["subject"] == "Mathematics"
+    assert any("Keep an eye on Mathematics" in line for line in data["headlines"])
+    assert not any("Needs improvement" in line or "Doing well" in line for line in data["headlines"])
+
+
 def test_parent_cannot_see_other_child_insights(client, parent_headers):
     assert client.get("/api/insights/student/2", headers=parent_headers).status_code == 403
 
