@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import NewsTicker from "../components/NewsTicker";
 import { homePath } from "../roles";
 
 const DAY = [
@@ -286,6 +287,8 @@ export default function Landing() {
         </div>
         <div className="uniform-check h-4" />
       </section>
+
+      <NewsTicker />
 
       <section id="day" className="bg-brand-900 py-20 text-white">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
