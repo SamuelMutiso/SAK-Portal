@@ -16,7 +16,12 @@ PAGES = {
 }
 ODD_SPACES = str.maketrans({"\u202f": " ", "\u00a0": " ", "\u2009": " ", "\u2007": " ", "\u2011": "-", "\u2010": "-"})
 MAX_ROUNDS = 5
-TIME_BUDGET = 24
+LOOKUP_BUDGET = 17
+TIME_BUDGET = 26
+WRAP_UP = (
+    "Stop looking things up. Answer my question now using only the records already gathered above. "
+    "If part of the answer is missing, say which part in one short sentence."
+)
 
 
 class AssistantUnavailable(Exception):
@@ -60,9 +65,9 @@ def wait_time(response):
         return 3.0
 
 
-def call_model(messages, tools, deadline):
+def call_model(messages, tools, deadline, tool_choice="auto"):
     config = current_app.config
-    body = {"model": config["AI_MODEL"], "messages": messages, "tools": tools, "tool_choice": "auto", "temperature": 0.2, "max_tokens": 2500}
+    body = {"model": config["AI_MODEL"], "messages": messages, "tools": tools, "tool_choice": tool_choice, "temperature": 0.2, "max_tokens": 2500}
     if config["AI_REASONING_EFFORT"]:
         body["reasoning_effort"] = config["AI_REASONING_EFFORT"]
     for attempt in range(3):
@@ -89,6 +94,14 @@ def call_model(messages, tools, deadline):
     raise AssistantUnavailable()
 
 
+def finish(masker, reply, used):
+    answer = (reply.get("content") or "").strip()
+    if not answer:
+        raise AssistantUnavailable()
+    answer = re.sub(r"\bK(?:sh|shs)?\.?\s?(?=\d)", "KES ", answer.translate(ODD_SPACES))
+    return {"answer": masker.show_names(answer), "reports": used}
+
+
 def ask(user, question, history):
     masker = Masker()
     messages = [{"role": "system", "content": instructions(user)}]
@@ -96,19 +109,18 @@ def ask(user, question, history):
         messages.append({"role": turn["role"], "content": masker.hide_names(turn["content"])})
     messages.append({"role": "user", "content": masker.hide_names(question)})
     tools = tools_for(user.role)
-    deadline = time.monotonic() + TIME_BUDGET
+    started = time.monotonic()
+    deadline = started + TIME_BUDGET
     used = []
     for _ in range(MAX_ROUNDS):
-        if time.monotonic() > deadline:
+        if time.monotonic() > started + LOOKUP_BUDGET:
             break
         reply = call_model(messages, tools, deadline)
         calls = reply.get("tool_calls") or []
         if not calls:
-            answer = (reply.get("content") or "").strip()
-            if not answer:
+            if not (reply.get("content") or "").strip():
                 break
-            answer = re.sub(r"\bK(?:sh|shs)?\.?\s?(?=\d)", "KES ", answer.translate(ODD_SPACES))
-            return {"answer": masker.show_names(answer), "reports": used}
+            return finish(masker, reply, used)
         messages.append({"role": "assistant", "content": reply.get("content") or "", "tool_calls": calls})
         for call in calls:
             name = call.get("function", {}).get("name", "")
@@ -120,4 +132,7 @@ def ask(user, question, history):
             if name not in used and "error" not in result:
                 used.append(name)
             messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": json.dumps(for_model(result), default=str, separators=(",", ":"))[:8000]})
-    raise AssistantUnavailable()
+    if not used:
+        raise AssistantUnavailable()
+    messages.append({"role": "user", "content": WRAP_UP})
+    return finish(masker, call_model(messages, tools, deadline, tool_choice="none"), used)
