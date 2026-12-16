@@ -100,3 +100,22 @@ def test_changing_all_passwords_signs_everyone_out(app, client, monkeypatch):
     assert app.test_cli_runner().invoke(args=["change-all-passwords"]).exit_code == 0
     assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
     assert client.post("/api/auth/login", json=details).status_code == 401
+
+
+def test_a_deploy_never_replaces_the_online_records(tmp_path):
+    import os
+    import pathlib
+    import sqlite3
+    import subprocess
+    import sys
+
+    database = tmp_path / "online.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("create table users (name text)")
+        connection.execute("insert into users values ('kept')")
+    server = pathlib.Path(__file__).resolve().parent.parent
+    settings = {**os.environ, "RENDER": "true", "DEMO_PASSWORD": "maple-river-cloud-42", "REPLACE_ONLINE_DATA": "yes", "DATABASE_URL": f"sqlite:///{database}"}
+    result = subprocess.run([sys.executable, "seed.py"], cwd=server, env=settings, capture_output=True, text=True)
+    assert result.returncode == 0 and "were kept" in result.stdout
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select name from users").fetchall() == [("kept",)]
