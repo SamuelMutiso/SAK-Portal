@@ -790,6 +790,9 @@ def simulate_activity(ethan_id, amani_id):
 
 
 if __name__ == "__main__":
+    if os.getenv("RENDER"):
+        print("Online deploy: demo data was not loaded and the online records were kept.")
+        raise SystemExit(0)
     if password_problem(PASSWORD):
         raise SystemExit("Set DEMO_PASSWORD in server/.env first: at least 8 characters, with letters and numbers.")
     if not Config.SQLALCHEMY_DATABASE_URI.startswith("sqlite") and os.getenv("REPLACE_ONLINE_DATA") != "yes":
