@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearSavedData } from "../installState";
 import { reportLoadFailure } from "../pageLoad";
 
 const api = axios.create({
@@ -31,7 +32,7 @@ api.interceptors.response.use(
         return api(original);
       } catch (problem) {
         if (problem.response) {
-          localStorage.clear();
+          clearSavedData();
           window.location.href = "/login";
         }
       }
