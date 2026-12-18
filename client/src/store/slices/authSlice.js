@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import api, { errorMessage } from "../../api/client";
+import { clearSavedData } from "../../installState";
 
 function saveSession(data) {
   localStorage.setItem("access_token", data.access_token);
@@ -7,11 +8,16 @@ function saveSession(data) {
   localStorage.setItem("user", JSON.stringify(data.user));
 }
 
+function startSession(data) {
+  saveSession(data);
+  localStorage.setItem("signed_in_at", String(Date.now()));
+}
+
 export const login = createAsyncThunk("auth/login", async (credentials, { rejectWithValue }) => {
   try {
     const { data } = await api.post("/auth/login", credentials);
     if (data.two_factor_required) return { twoFactor: { challenge: data.challenge, name: data.name } };
-    saveSession(data);
+    startSession(data);
     return { user: data.user };
   } catch (error) {
     return rejectWithValue(errorMessage(error));
@@ -21,7 +27,7 @@ export const login = createAsyncThunk("auth/login", async (credentials, { reject
 export const verifyTwoFactor = createAsyncThunk("auth/verifyTwoFactor", async ({ challenge, code }, { rejectWithValue }) => {
   try {
     const { data } = await api.post("/auth/2fa/verify", { challenge, code });
-    saveSession(data);
+    startSession(data);
     return { user: data.user };
   } catch (error) {
     return rejectWithValue(errorMessage(error));
@@ -62,7 +68,7 @@ const authSlice = createSlice({
       localStorage.setItem("user", JSON.stringify(state.user));
     },
     logout(state) {
-      localStorage.clear();
+      clearSavedData();
       state.user = null;
       state.status = "idle";
       state.twoFactor = null;
